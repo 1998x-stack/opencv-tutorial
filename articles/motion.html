@@ -194,7 +194,7 @@ ul.plain{padding-left:1.2rem}ul.plain li{margin:.45rem 0}
 <h3>失败模式</h3>
 <p>一是<strong>相机移动</strong>：固定相机的假设一旦不成立，全画面都会被判为前景。二是<strong>全局光照突变</strong>（开关灯）：模型来不及适应，整帧误报。三是<strong>阴影/反光</strong>：硬阴影的边缘可能因颜色差异较大而漏判为前景，而<strong>倒影</strong>常被误判为运动。四是<strong>慢速或停下</strong>的目标被背景吸收（见上一节的 α 取舍）。</p>
 <h3>参数范围</h3>
-<p><code>MotionDetector</code> 的构造参数有显式校验：<code>history ≥ 2</code>、<code>threshold &gt; 0</code>、<code>min_area ≥ 1</code>；<code>learning_rate</code> 只接受 <code>-1</code> 或 <code>[0, 1]</code>，否则抛出 <code>ValueError</code>。这些校验把“无效配置”变成显式错误，而不是静默运行。</p>
+<p><code>MotionDetector</code> 的构造参数有显式校验：<code>history ≥ 2</code>、<code>threshold &gt; 0</code>、<code>min_area ≥ 1</code>；<code>learning_rate</code> 的校验写成闭区间判断 <code>if not (-1 &lt;= learning_rate &lt;= 1)</code>，落在 <code>[-1, 1]</code> 之外才抛出 <code>ValueError</code>。也就是说，语义上的意思是「<code>-1</code> 自动 / <code>[0, 1]</code> 显式」，但代码实际放行的是整个 <code>[-1, 1]</code>：像 <code>-0.5</code> 这样的负值同样能通过校验并被原样传给 <code>apply(learningRate=…)</code>，页面作者无法替你判断 OpenCV 会怎么解释它。要传显式学习率，请自己把值限定在 <code>[0, 1]</code>。这些校验把“无效配置”变成显式错误，而不是静默运行。</p>
 <h3>能做什么，不能做什么</h3>
 <p>它输出的是<strong>像素级变化区域与包围盒</strong>，而不是“目标身份”。同一物体跨帧不携带 ID，因此无法回答“这是不是刚才那个人”。要跟踪身份，需要在这个输出之上再加关联与滤波（属于课程后续的跟踪阶段）。</p>
 <h3>可运行验证</h3>
